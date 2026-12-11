@@ -15,11 +15,13 @@
   .link:focus{outline:none;border-color:#999}
   #yt{position:fixed;left:-9999px;top:0;width:200px;height:200px}
   .noin .cam{width:min(100%,calc((100vh - 8px) * 497 / 308));width:min(100%,calc((100dvh - 8px) * 497 / 308))}
+  .hit{position:absolute;left:4.4%;top:2.6%;width:25%;height:31.8%;z-index:2;display:block;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="cam" id="cam" role="button" tabindex="0" aria-label="재생/일시정지">
+    <a class="hit" id="hit" href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="유튜브 뮤직에서 열기"></a>
     <div class="screen"><img id="cover" alt=""></div>
   </div>
   <input class="link" id="link" type="text" placeholder="유튜브 뮤직 링크 붙여넣기" autocomplete="off">
@@ -53,7 +55,7 @@ function cue(id){
 function load(url){
   const id=parseId(url);
   if(!id||id===currentId) return;
-  currentId=id;
+  currentId=id; hit.href='https://music.youtube.com/watch?v='+id;
   const img=document.getElementById('cover');
   img.src='https://img.youtube.com/vi/'+id+'/hqdefault.jpg';
   img.classList.add('on');
@@ -70,6 +72,8 @@ function toggle(){
   if(s===YT.PlayerState.PLAYING) player.pauseVideo(); else player.playVideo();
 }
 const cam=document.getElementById('cam');
+const hit=document.getElementById('hit');
+hit.addEventListener('click',e=>e.stopPropagation());
 cam.addEventListener('click',toggle);
 cam.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
 (function(){
