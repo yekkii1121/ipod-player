@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>위젯 주소 만들기</title>
+<style>
+  :root{color-scheme:light dark;--bg:#fff;--fg:#222;--line:#d9d9d9;--box:#f4f4f4;--btn:#222;--btnfg:#fff}
+  @media (prefers-color-scheme:dark){:root{--bg:#191919;--fg:#eee;--line:#3a3a3a;--box:#262626;--btn:#eee;--btnfg:#111}}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",sans-serif}
+  .w{max-width:480px;margin:0 auto;padding:24px 16px}
+  h1{font-size:18px;margin:0 0 16px}
+  label.lb{display:block;font-size:13px;margin:16px 0 6px;opacity:.7}
+  input[type=text],textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--box);color:var(--fg);font-size:15px;font-family:inherit}
+  textarea{height:96px;resize:none;word-break:break-all}
+  .row{display:flex;gap:8px}
+  .opt{flex:1;display:flex;align-items:center;justify-content:center;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer}
+  .opt input{display:none}
+  .opt.sel{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+  button{width:100%;margin-top:12px;padding:14px;border:0;border-radius:10px;background:var(--btn);color:var(--btnfg);font-size:15px;font-weight:600;cursor:pointer}
+  .msg{font-size:13px;min-height:18px;margin-top:8px;opacity:.75}
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>위젯 주소 만들기</h1>
+
+  <label class="lb">위젯 선택</label>
+  <div class="row">
+    <label class="opt sel" id="o1"><input type="radio" name="w" value="" checked>카메라</label>
+    <label class="opt" id="o2"><input type="radio" name="w" value="cat.html">고양이</label>
+  </div>
+
+  <label class="lb">유튜브 뮤직 링크</label>
+  <input type="text" id="src" placeholder="링크를 붙여넣으세요" autocomplete="off">
+
+  <label class="lb">완성된 주소</label>
+  <textarea id="out" readonly placeholder="링크를 붙여넣으면 여기에 주소가 만들어져요"></textarea>
+
+  <button id="copy">주소 복사</button>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+const src=document.getElementById('src'), out=document.getElementById('out'), msg=document.getElementById('msg');
+const base='https://yekkii1121.github.io/ipod-player/';
+
+function getId(s){
+  s=(s||'').trim();
+  let m=s.match(/[?&]v=([\w-]{11})/)||s.match(/youtu\.be\/([\w-]{11})/);
+  return m?m[1]:null;
+}
+function build(){
+  const id=getId(src.value);
+  const w=document.querySelector('input[name=w]:checked').value;
+  document.getElementById('o1').classList.toggle('sel',w==='');
+  document.getElementById('o2').classList.toggle('sel',w!=='');
+  if(!id){out.value='';msg.textContent=src.value.trim()?'유튜브 뮤직 링크를 찾을 수 없어요':'';return}
+  out.value=base+w+'?https://music.youtube.com/watch?v='+id;
+  msg.textContent='';
+}
+src.addEventListener('input',build);
+src.addEventListener('paste',()=>setTimeout(build,0));
+document.querySelectorAll('input[name=w]').forEach(r=>r.addEventListener('change',build));
+
+document.getElementById('copy').addEventListener('click',async()=>{
+  if(!out.value){msg.textContent='먼저 링크를 붙여넣어 주세요';return}
+  let ok=false;
+  try{ await navigator.clipboard.writeText(out.value); ok=true; }catch(e){}
+  if(!ok){
+    try{ out.removeAttribute('readonly'); out.focus(); out.select(); out.setSelectionRange(0,out.value.length); ok=document.execCommand('copy'); out.setAttribute('readonly',''); }catch(e){}
+  }
+  if(ok){ msg.textContent='복사됐어요! 노션 임베드 블록에 붙여넣으세요'; }
+  else{ out.select(); msg.textContent='주소를 길게 눌러 복사해 주세요'; }
+});
+</script>
+</body>
+</html>
