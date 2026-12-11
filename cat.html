@@ -13,6 +13,7 @@
   .link{flex:none;width:min(100%,360px);box-sizing:border-box;padding:8px 12px;border:1px solid #d9d9d9;border-radius:10px;font-size:13px;color:#333;background:rgba(255,255,255,.8)}
   .link:focus{outline:none;border-color:#999}
   #yt{position:fixed;left:-9999px;top:0;width:200px;height:200px}
+  .noin .cam{width:min(100%,calc((100vh - 8px) * 968 / 469));width:min(100%,calc((100dvh - 8px) * 968 / 469))}
 </style>
 </head>
 <body>
@@ -107,6 +108,15 @@ function toggle(){
 cam.addEventListener('click',toggle);
 cam.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});
 fit();
+(function(){
+  let s=''; try{s=decodeURIComponent(location.search)}catch(e){s=location.search}
+  const m=s.match(/[?&]v=([\w-]{11})/)||s.match(/youtu\.be\/([\w-]{11})/);
+  if(m){
+    document.body.classList.add('noin');
+    input.style.display='none';
+    load('https://www.youtube.com/watch?v='+m[1]);
+  }
+})();
 </script>
 </body>
 </html>
